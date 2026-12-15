@@ -7,11 +7,11 @@ Deno.serve(async (request) => {
   if (preflight) return preflight
   const auth = request.headers.get('Authorization')
   const { data: { user } } = await db.auth.getUser(auth?.replace('Bearer ', '') ?? '')
-  if (user?.app_metadata?.role !== 'admin') return response({ error: 'Forbidden' }, 403)
+  if (user?.app_metadata?.role !== 'admin') return response({ error: 'Forbidden' }, 403, request)
   const { newsletterId } = await request.json()
   try {
     const { data: newsletter } = await db.from('newsletters').select('*').eq('id', newsletterId).single()
-    if (!newsletter || newsletter.status === 'sent') return response({ error: 'Newsletter is unavailable.' }, 400)
+    if (!newsletter || newsletter.status === 'sent') return response({ error: 'Newsletter is unavailable.' }, 400, request)
     await db.from('newsletters').update({ status: 'sending' }).eq('id', newsletterId)
     const { data: subscribers } = await db.from('subscribers').select('id,email,unsubscribe_token_hash').eq('status', 'active')
     for (const subscriber of subscribers ?? []) {
@@ -21,6 +21,6 @@ Deno.serve(async (request) => {
       await db.from('newsletter_deliveries').upsert({ newsletter_id: newsletterId, subscriber_id: subscriber.id, resend_id: result.id, status: resend.ok ? 'sent' : 'failed', delivered_at: resend.ok ? new Date().toISOString() : null }, { onConflict: 'newsletter_id,subscriber_id' })
     }
     await db.from('newsletters').update({ status: 'sent', sent_at: new Date().toISOString() }).eq('id', newsletterId)
-    return response({ message: 'Newsletter sent.' })
-  } catch (error) { console.error(error); await db.from('newsletters').update({ status: 'draft' }).eq('id', newsletterId); return response({ error: 'Unable to send newsletter.' }, 500) }
+    return response({ message: 'Newsletter sent.' }, 200, request)
+  } catch (error) { console.error(error); await db.from('newsletters').update({ status: 'draft' }).eq('id', newsletterId); return response({ error: 'Unable to send newsletter.' }, 500, request) }
 })

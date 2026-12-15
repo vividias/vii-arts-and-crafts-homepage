@@ -7,5 +7,5 @@ Deno.serve(async (request) => {
   const event = await request.json()
   const emailId = event.data?.email_id
   if (emailId) await db.from('newsletter_deliveries').update({ status: event.type === 'email.delivered' ? 'delivered' : event.type.replace('email.', '') }).eq('resend_id', emailId)
-  return response({ received: true })
+  return response({ received: true }, 200, request)
 })
