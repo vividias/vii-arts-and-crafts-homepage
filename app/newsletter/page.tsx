@@ -4,7 +4,7 @@ import { FormEvent, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Heart, Mail, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { functionsUrl, publicSupabaseKey } from '@/lib/supabase/client'
+import { functionsUrl, supabasePublishableKey } from '@/lib/supabase/client'
 
 export default function NewsletterPage() {
   const [email, setEmail] = useState('')
@@ -13,7 +13,7 @@ export default function NewsletterPage() {
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage('')
     try {
-      const result = await fetch(functionsUrl('subscribe'), { method: 'POST', headers: { apikey: publicSupabaseKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+      const result = await fetch(functionsUrl('subscribe'), { method: 'POST', headers: { apikey: supabasePublishableKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
       const data = await result.json()
       setMessage(data.message ?? data.error)
       if (result.ok) setEmail('')

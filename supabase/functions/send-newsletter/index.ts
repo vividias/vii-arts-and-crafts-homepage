@@ -1,13 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { options, response } from '../_shared/cors.ts'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!)
 
 Deno.serve(async (request) => {
   const preflight = options(request)
   if (preflight) return preflight
   const auth = request.headers.get('Authorization')
-  const { data: { user } } = await admin.auth.getUser(auth?.replace('Bearer ', '') ?? '')
+  const { data: { user } } = await db.auth.getUser(auth?.replace('Bearer ', '') ?? '')
   if (user?.app_metadata?.role !== 'admin') return response({ error: 'Forbidden' }, 403)
   const { newsletterId } = await request.json()
   try {

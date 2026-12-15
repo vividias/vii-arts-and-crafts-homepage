@@ -2,7 +2,7 @@
 
 ## Supabase
 
-1. Link the project and apply `supabase/migrations/001_newsletter_schema.sql`.
+1. Link the project and apply `supabase/migrations/001_newsletter_schema.sql`, then `supabase/migrations/002_align_newsletter_schema.sql`. The second migration adds the columns and delivery table required by the current application to the existing project schema.
 2. Create the owner account in Supabase Auth.
 3. Set that user's `app_metadata` to `{ "role": "admin" }` using the Supabase dashboard or a trusted server-side script. Never put the service-role key in the Next.js app.
 4. Deploy the functions under `supabase/functions` and set the secrets listed in `.env.example`.
@@ -10,9 +10,9 @@
 
 ## Site
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the site hosting environment. The anon key is safe to expose because RLS protects the tables. The `SUPABASE_SERVICE_ROLE_KEY`, Resend key, and Google service account must only exist as Edge Function secrets.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the site hosting environment. The publishable key is safe to expose because RLS protects the tables. The `SUPABASE_SERVICE_ROLE_KEY`, Resend key, and Google service account must only exist as Edge Function secrets.
 
-The admin Downloads page documents the Google Cloud Storage setup. Newsletter drafts accept image URLs from the bucket; the download function provides a small path-validated redirect for public bucket assets.
+The admin Downloads page documents the Google Cloud Storage setup. Use `vii-newsletter-images` for images embedded in newsletter posts and `vii-newsletter-downloads` for exclusive illustrations. Newsletter drafts accept image URLs from the images bucket; the download function provides a path-validated redirect and only allows the `images` or `downloads` bucket type.
 
 ## Routes
 
