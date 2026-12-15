@@ -12,7 +12,7 @@
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the site hosting environment. The publishable key is safe to expose because RLS protects the tables. The `SUPABASE_SERVICE_ROLE_KEY`, Resend key, and Google service account must only exist as Edge Function secrets.
 
-The admin Downloads page documents the Google Cloud Storage setup. Use `vii-newsletter-images` for images embedded in newsletter posts and `vii-newsletter-downloads` for exclusive illustrations. Newsletter drafts accept image URLs from the images bucket; the download function provides a path-validated redirect and only allows the `images` or `downloads` bucket type.
+The admin Downloads page documents the Google Cloud Storage setup. Use one bucket for images embedded in newsletter posts and another bucket for exclusive illustrations. Newsletter drafts accept image URLs from the images bucket; the download function provides a path-validated redirect and only allows the `images` or `downloads` bucket type.
 
 ## Routes
 

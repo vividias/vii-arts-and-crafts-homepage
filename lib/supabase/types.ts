@@ -15,6 +15,9 @@ export type Newsletter = {
   subject: string
   preview_text: string | null
   body_markdown: string
+  body_html: string | null
+  body_html_source: string | null
+  image_replacements: Record<string, { path: string; bucket: 'images' | 'downloads' }>
   image_urls: string[]
   status: NewsletterStatus
   scheduled_for: string | null

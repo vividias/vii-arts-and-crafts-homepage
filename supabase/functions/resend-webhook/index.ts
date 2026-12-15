@@ -6,6 +6,13 @@ Deno.serve(async (request) => {
   if (preflight) return preflight
   const event = await request.json()
   const emailId = event.data?.email_id
-  if (emailId) await db.from('newsletter_deliveries').update({ status: event.type === 'email.delivered' ? 'delivered' : event.type.replace('email.', '') }).eq('resend_id', emailId)
+  if (emailId) {
+    const update = event.type === 'email.opened'
+      ? { status: 'opened', opened_at: new Date().toISOString() }
+      : { status: event.type === 'email.delivered' ? 'delivered' : event.type.replace('email.', '') }
+    const query = db.from('newsletter_deliveries').update(update).eq('resend_id', emailId)
+    if (event.type === 'email.delivered') query.neq('status', 'opened')
+    await query
+  }
   return response({ received: true }, 200, request)
 })

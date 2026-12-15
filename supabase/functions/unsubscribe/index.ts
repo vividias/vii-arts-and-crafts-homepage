@@ -7,7 +7,14 @@ Deno.serve(async (request) => {
   const preflight = options(request)
   if (preflight) return preflight
   try {
-    const { email: rawEmail, token } = await request.json()
+    const url = new URL(request.url)
+    const contentType = request.headers.get('Content-Type') ?? ''
+    const input = request.method === 'GET'
+      ? Object.fromEntries(url.searchParams)
+      : contentType.includes('application/x-www-form-urlencoded')
+        ? Object.fromEntries(new URLSearchParams(await request.text()))
+        : await request.json()
+    const { email: rawEmail, token } = input
     const email = normalizeEmail(rawEmail)
     if (!email || !isTokenHash(token)) return response({ error: 'This unsubscribe link is invalid.' }, 400, request)
     // The mailer only exposes the already-hashed token stored for this subscriber.
