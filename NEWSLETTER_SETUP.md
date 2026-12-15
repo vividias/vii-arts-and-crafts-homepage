@@ -1,0 +1,22 @@
+# Vii's Art Mail setup
+
+## Supabase
+
+1. Link the project and apply `supabase/migrations/001_newsletter_schema.sql`.
+2. Create the owner account in Supabase Auth.
+3. Set that user's `app_metadata` to `{ "role": "admin" }` using the Supabase dashboard or a trusted server-side script. Never put the service-role key in the Next.js app.
+4. Deploy the functions under `supabase/functions` and set the secrets listed in `.env.example`.
+5. Add the Resend webhook URL as `https://YOUR_PROJECT.supabase.co/functions/v1/resend-webhook` for delivery events.
+
+## Site
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the site hosting environment. The anon key is safe to expose because RLS protects the tables. The `SUPABASE_SERVICE_ROLE_KEY`, Resend key, and Google service account must only exist as Edge Function secrets.
+
+The admin Downloads page documents the Google Cloud Storage setup. Newsletter drafts accept image URLs from the bucket; the download function provides a small path-validated redirect for public bucket assets.
+
+## Routes
+
+- `/newsletter` is the public double-opt-in signup page.
+- `/newsletter/confirm` consumes confirmation links.
+- `/admin` is the owner sign-in page.
+- `/admin/subscribers` and `/admin/newsletters` are protected by Supabase Auth and database RLS.
