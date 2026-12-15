@@ -7,6 +7,7 @@
 3. Set that user's `app_metadata` to `{ "role": "admin" }` using the Supabase dashboard or a trusted server-side script. Never put the service-role key in the Next.js app.
 4. Deploy the functions under `supabase/functions` and set the secrets listed in `.env.example`.
 5. Add the Resend webhook URL as `https://YOUR_PROJECT.supabase.co/functions/v1/resend-webhook` for delivery events.
+6. Create the newsletter you want to send after confirmation, copy its UUID from the admin URL/database, and set the Edge Function secret `WELCOME_NEWSLETTER_ID` to that UUID. Leave it unset to disable the automatic welcome email.
 
 ## Site
 
@@ -20,3 +21,5 @@ The admin Downloads page documents the Google Cloud Storage setup. Use one bucke
 - `/newsletter/confirm` consumes confirmation links.
 - `/admin` is the owner sign-in page.
 - `/admin/subscribers` and `/admin/newsletters` are protected by Supabase Auth and database RLS.
+
+When a subscriber confirms, `confirm-subscription` marks them active and sends the configured welcome newsletter to that address only. The newsletter can use `{{unsubscribe}}` for its unsubscribe link; a link is also appended automatically.
