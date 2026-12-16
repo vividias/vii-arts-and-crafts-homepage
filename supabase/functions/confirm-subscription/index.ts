@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { hash, options, response, token } from '../_shared/cors.ts'
-import { normalizeEmail } from '../_shared/email.ts'
+import { normalizeEmail, sanitizeEmailHtml } from '../_shared/email.ts'
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
 function resolveStorageReferences(html: string) {
@@ -17,16 +17,16 @@ function appendFooter(html: string, footer: string) {
   return `${html}${footer}`
 }
 
-async function sendWelcomeNewsletter(email: string, subscriberId: string, unsubscribeToken: string) {
+async function sendWelcomeNewsletter(email: string, subscriberId: string, unsubscribeTokenHash: string) {
   const newsletterId = Deno.env.get('WELCOME_NEWSLETTER_ID')
   if (!newsletterId) return
 
   const { data: newsletter, error } = await supabase.from('newsletters').select('*').eq('id', newsletterId).single()
   if (error || !newsletter) throw new Error('Configured welcome newsletter was not found')
 
-  const unsubscribeUrl = `${Deno.env.get('SITE_URL')}/newsletter/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken}`
+  const unsubscribeUrl = `${Deno.env.get('SITE_URL')}/newsletter/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeTokenHash}`
   const sourceHtml = newsletter.body_html || newsletter.body_html_source || `<div>${newsletter.body_markdown.replaceAll('\n', '<br>')}</div>`
-  const html = sourceHtml.replace(/\{\{\s*unsubscribe\s*\}\}/gi, unsubscribeUrl)
+  const html = sanitizeEmailHtml(sourceHtml.replace(/\{\{\s*unsubscribe\s*\}\}/gi, unsubscribeUrl))
   const text = newsletter.body_markdown || sourceHtml.replace(/<[^>]+>/g, ' ')
   const resend = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -54,10 +54,12 @@ Deno.serve(async (request) => {
       return response({ error: 'This confirmation link is invalid or has already been used.' }, 400, request)
     }
     const unsubscribeToken = token()
-    const { data, error } = await supabase.from('subscribers').update({ status: 'active', confirmed_at: new Date().toISOString(), confirmation_token_hash: null, unsubscribe_token_hash: await hash(unsubscribeToken), unsubscribed_at: null }).eq('email', email).eq('confirmation_token_hash', await hash(confirmationToken)).select('id').maybeSingle()
+    const unsubscribeTokenHash = await hash(unsubscribeToken)
+    const now = new Date()
+    const { data, error } = await supabase.from('subscribers').update({ status: 'active', confirmed_at: now.toISOString(), confirmation_token_hash: null, confirmation_token_expires_at: null, unsubscribe_token_hash: unsubscribeTokenHash, unsubscribe_token_expires_at: new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString(), unsubscribed_at: null }).eq('email', email).eq('confirmation_token_hash', await hash(confirmationToken)).gt('confirmation_token_expires_at', now.toISOString()).select('id').maybeSingle()
     if (error) throw error
     if (!data) return response({ error: 'This confirmation link is invalid or has already been used.' }, 400, request)
-    try { await sendWelcomeNewsletter(email, data.id, unsubscribeToken) } catch (welcomeError) { console.error(welcomeError) }
+    try { await sendWelcomeNewsletter(email, data.id, unsubscribeTokenHash) } catch (welcomeError) { console.error(welcomeError) }
     return response({ message: 'Your subscription is confirmed. Welcome to Vii’s Art Mail!' }, 200, request)
   } catch { return response({ error: 'Unable to confirm this subscription.' }, 400, request) }
 })

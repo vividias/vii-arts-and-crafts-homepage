@@ -11,3 +11,12 @@ export function normalizeEmail(value: unknown): string | null {
 export function isTokenHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
+
+export function sanitizeEmailHtml(html: string) {
+  return html
+    .replace(/<(script|iframe|object|embed|form|svg|math)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<\/?(?:base|meta)[^>]*>/gi, '')
+    .replace(/\s(?:on[a-z]+|srcdoc)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s(?:href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data):[^"']*\1/gi, '')
+    .replace(/\s(?:href|src)\s*=\s*(?:javascript|vbscript|data):[^\s>]+/gi, '')
+}

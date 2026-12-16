@@ -2,11 +2,11 @@
 
 ## Supabase
 
-1. Link the project and apply `supabase/migrations/001_newsletter_schema.sql`, then `supabase/migrations/002_align_newsletter_schema.sql`. The second migration adds the columns and delivery table required by the current application to the existing project schema.
+1. Link the project and apply the migrations in order, including `supabase/migrations/009_security_hardening.sql`. The later migrations add the columns, delivery table, token expiry, and subscription rate limiting required by the current application.
 2. Create the owner account in Supabase Auth.
 3. Set that user's `app_metadata` to `{ "role": "admin" }` using the Supabase dashboard or a trusted server-side script. Never put the service-role key in the Next.js app.
 4. Deploy the functions under `supabase/functions` and set the secrets listed in `.env.example`.
-5. Add the Resend webhook URL as `https://YOUR_PROJECT.supabase.co/functions/v1/resend-webhook` for delivery events.
+5. Add the Resend webhook URL as `https://YOUR_PROJECT.supabase.co/functions/v1/resend-webhook` for delivery events, and set its signing secret as `RESEND_WEBHOOK_SIGNING_SECRET`.
 6. Create the newsletter you want to send after confirmation, copy its UUID from the admin URL/database, and set the Edge Function secret `WELCOME_NEWSLETTER_ID` to that UUID. Leave it unset to disable the automatic welcome email.
 
 ## Site

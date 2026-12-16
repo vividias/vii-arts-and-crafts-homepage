@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { options, response } from '../_shared/cors.ts'
-import { normalizeEmail } from '../_shared/email.ts'
+import { normalizeEmail, sanitizeEmailHtml } from '../_shared/email.ts'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
 function safeImageUrl(value: unknown) {
@@ -52,6 +52,9 @@ Deno.serve(async (request) => {
       ? { data: normalizedTestEmails.map((email) => ({ id: null, email, unsubscribe_token_hash: null })) }
       : await db.from('subscribers').select('id,email,unsubscribe_token_hash').eq('status', 'active')
     for (const subscriber of subscribers ?? []) {
+      if (!isTest && subscriber.id && subscriber.unsubscribe_token_hash) {
+        await db.from('subscribers').update({ unsubscribe_token_expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() }).eq('id', subscriber.id)
+      }
       const unsubscribeUrl = subscriber.unsubscribe_token_hash
         ? `${Deno.env.get('SITE_URL')}/newsletter/unsubscribe?email=${encodeURIComponent(subscriber.email)}&token=${subscriber.unsubscribe_token_hash}`
         : ''
@@ -62,7 +65,7 @@ Deno.serve(async (request) => {
       const images = imageUrls.map((image) => `<p><img src="${image}" alt="Newsletter artwork" style="max-width:100%;height:auto;border-radius:12px"></p>`).join('')
       const sourceHtml = newsletter.body_html || newsletter.body_html_source || `${images}<div>${newsletter.body_markdown.replaceAll('\n', '<br>')}</div>`
       const unsubscribeLink = unsubscribeUrl || '#'
-      const html = replaceUnsubscribePlaceholder(resolveStorageReferences(sourceHtml), unsubscribeLink)
+      const html = sanitizeEmailHtml(replaceUnsubscribePlaceholder(resolveStorageReferences(sourceHtml), unsubscribeLink))
       const text = newsletter.body_markdown || sourceHtml.replace(/<[^>]+>/g, ' ')
       const footer = isTest
         ? '<p>This is a test email.</p>'

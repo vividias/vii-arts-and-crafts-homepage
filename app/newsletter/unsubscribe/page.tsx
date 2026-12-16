@@ -15,6 +15,7 @@ function UnsubscribeContent() {
       setMessage('This unsubscribe link is incomplete.')
       return
     }
+    window.history.replaceState({}, '', `${window.location.pathname}${window.location.hash}`)
     fetch(functionsUrl('unsubscribe'), { method: 'POST', headers: { apikey: supabasePublishableKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email, token }) }).then(async (result) => {
       const body = await result.json().catch(() => ({}))
       setMessage(body.message ?? body.error ?? 'Unable to process this request.')
