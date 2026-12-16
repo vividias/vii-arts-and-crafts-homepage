@@ -16,7 +16,7 @@ function safeImageUrl(value: unknown) {
 
 function resolveStorageReferences(html: string) {
   return html.replace(/gcs:\/\/(images|downloads)\/([^\s"'<>]+)/gi, (_, bucket: 'images' | 'downloads', path: string) => {
-    if (bucket === 'downloads') return `${Deno.env.get('SITE_URL')}/download?bucket=downloads&path=${encodeURIComponent(path)}`
+    if (bucket === 'downloads') return `${Deno.env.get('SITE_URL')}/download/?bucket=downloads&path=${encodeURIComponent(path)}`
     const bucketName = Deno.env.get('GOOGLE_STORAGE_IMAGES_BUCKET')
     const encodedPath = path.split('/').map(encodeURIComponent).join('/')
     return bucketName ? `https://storage.googleapis.com/${bucketName}/${encodedPath}` : `gcs://${bucket}/${path}`
