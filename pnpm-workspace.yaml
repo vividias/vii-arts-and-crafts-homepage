@@ -1,3 +1,24 @@
 allowBuilds:
   core-js: false
   sharp: false
+overrides:
+  nanoid: 3.3.18
+  postcss-selector-parser: 6.1.5
+  source-map-js: 1.2.2
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - '@supabase/auth-js@2.120.1'
+  - '@supabase/functions-js@2.120.1'
+  - '@supabase/postgrest-js@2.120.1'
+  - '@supabase/realtime-js@2.120.1'
+  - '@supabase/storage-js@2.120.1'
+  - '@supabase/supabase-js@2.120.1'
+  - next@16.5.2

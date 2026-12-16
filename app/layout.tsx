@@ -3,7 +3,7 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import './globals.css'
 import i18next from 'i18next'
-import { GoogleAnalytics } from '@next/third-parties/google'
+import { Analytics } from './Analytics'
 
 
 export const metadata: Metadata = {
@@ -22,6 +22,7 @@ export default function RootLayout({
   return (
     <html lang={lang}>
       <head>
+        <meta name="referrer" content="no-referrer" />
         <style>{`
             html {
               font-family: ${GeistSans.style.fontFamily};
@@ -31,7 +32,7 @@ export default function RootLayout({
         `}</style>
       </head>
       <body>{children}</body>
-      <GoogleAnalytics gaId="G-NDS84TB4TF" />
+      <Analytics />
     </html>
   )
 }
