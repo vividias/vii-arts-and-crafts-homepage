@@ -1,11 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { hash, options, response, token } from '../_shared/cors.ts'
-import { normalizeEmail, sanitizeEmailHtml } from '../_shared/email.ts'
+import { downloadUrl, normalizeEmail, sanitizeEmailHtml } from '../_shared/email.ts'
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
 function resolveStorageReferences(html: string) {
   return html.replace(/gcs:\/\/(images|downloads)\/([^\s"'<>]+)/gi, (_, bucket: 'images' | 'downloads', path: string) => {
-    if (bucket === 'downloads') return `${Deno.env.get('SITE_URL')}/download/?bucket=downloads&path=${encodeURIComponent(path)}`
+    if (bucket === 'downloads') return downloadUrl(path)
     const bucketName = Deno.env.get('GOOGLE_STORAGE_IMAGES_BUCKET')
     const encodedPath = path.split('/').map(encodeURIComponent).join('/')
     return bucketName ? `https://storage.googleapis.com/${bucketName}/${encodedPath}` : `gcs://${bucket}/${path}`
