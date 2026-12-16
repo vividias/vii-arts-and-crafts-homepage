@@ -92,12 +92,15 @@ function Home() {
             >
               Creations
             </a>
-            <a
-              href="#contact"
+             <a
+               href="#contact"
               className="whitespace-nowrap transition-colors hover:text-blue-500"
             >
-              Contact
-            </a>
+               Contact
+             </a>
+             <Link href="/newsletter" className="whitespace-nowrap font-semibold text-purple-700 transition-colors hover:text-blue-500">
+               Art Mail
+             </Link>
           </div>
         </div>
       </div>
@@ -310,7 +313,17 @@ function Home() {
         </div>
       </section>
 
-      {/* Contact Section */}
+       {/* Contact Section */}
+       <section id="art-mail" className="container mx-auto scroll-mt-28 px-6 py-10 text-center">
+         <div className="mx-auto max-w-3xl rounded-3xl bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 p-8 shadow-lg md:p-12">
+           <Mail className="mx-auto mb-4 text-purple-500" />
+           <h2 className="mb-3 text-4xl font-light text-purple-900">Vii&apos;s Art Mail</h2>
+           <p className="mx-auto mb-7 max-w-xl text-purple-700">Work in progress, shop updates, and little surprises!</p>
+           <Button asChild className="rounded-full bg-purple-500 px-7 hover:bg-purple-600"><Link href="/newsletter">Join the newsletter</Link></Button>
+         </div>
+       </section>
+
+       {/* Contact Section */}
       <section id="contact" className="container mx-auto px-6 py-5 scroll-mt-28">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-4xl font-light text-purple-900 mb-8">Let's Connect</h2>
