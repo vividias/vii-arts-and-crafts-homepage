@@ -21,9 +21,9 @@ export function sanitizeEmailHtml(html: string) {
     .replace(/\s(?:href|src)\s*=\s*(?:javascript|vbscript|data):[^\s>]+/gi, '')
 }
 
-export function downloadUrl(path: string) {
+export function downloadUrl(path: string, bucket: 'images' | 'downloads' = 'downloads') {
   const baseUrl = Deno.env.get('SUPABASE_URL')
   if (!baseUrl) throw new Error('Supabase URL is not configured')
-  const query = new URLSearchParams({ bucket: 'downloads', path })
+  const query = new URLSearchParams({ bucket, path })
   return `${baseUrl.replace(/\/$/, '')}/functions/v1/download?${query}`
 }
