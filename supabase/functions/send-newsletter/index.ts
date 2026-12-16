@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { options, response } from '../_shared/cors.ts'
 import { normalizeEmail, sanitizeEmailHtml } from '../_shared/email.ts'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+const publicFunctionsUrl = Deno.env.get('PUBLIC_FUNCTIONS_URL') ?? Deno.env.get('SUPABASE_URL')!
 
 function safeImageUrl(value: unknown) {
   if (typeof value !== 'string') return null
@@ -15,9 +16,10 @@ function safeImageUrl(value: unknown) {
 
 function resolveStorageReferences(html: string) {
   return html.replace(/gcs:\/\/(images|downloads)\/([^\s"'<>]+)/gi, (_, bucket: 'images' | 'downloads', path: string) => {
-    if (bucket === 'downloads') return `${Deno.env.get('SUPABASE_URL')}/functions/v1/download?bucket=downloads&path=${encodeURIComponent(path)}`
+    if (bucket === 'downloads') return `${Deno.env.get('SITE_URL')}/download?bucket=downloads&path=${encodeURIComponent(path)}`
     const bucketName = Deno.env.get('GOOGLE_STORAGE_IMAGES_BUCKET')
-    return bucketName ? `https://storage.googleapis.com/${bucketName}/${path.split('/').map(encodeURIComponent).join('/')}` : `gcs://${bucket}/${path}`
+    const encodedPath = path.split('/').map(encodeURIComponent).join('/')
+    return bucketName ? `https://storage.googleapis.com/${bucketName}/${encodedPath}` : `gcs://${bucket}/${path}`
   })
 }
 
@@ -28,7 +30,9 @@ function appendFooter(html: string, footer: string) {
 }
 
 function replaceUnsubscribePlaceholder(html: string, url: string) {
-  return html.replace(/\{\{\s*unsubscribe\s*\}\}/gi, url)
+  return html
+    .replace(/\{\{\s*unsubscribe\s*\}\}/gi, url)
+    .replace(/\{\{\s*view_in_browser\s*\}\}/gi, '')
 }
 
 Deno.serve(async (request) => {
@@ -59,7 +63,7 @@ Deno.serve(async (request) => {
         ? `${Deno.env.get('SITE_URL')}/newsletter/unsubscribe?email=${encodeURIComponent(subscriber.email)}&token=${subscriber.unsubscribe_token_hash}`
         : ''
       const oneClickUnsubscribeUrl = subscriber.unsubscribe_token_hash
-        ? `${Deno.env.get('SUPABASE_URL')}/functions/v1/unsubscribe?email=${encodeURIComponent(subscriber.email)}&token=${subscriber.unsubscribe_token_hash}`
+         ? `${publicFunctionsUrl}/functions/v1/unsubscribe?email=${encodeURIComponent(subscriber.email)}&token=${subscriber.unsubscribe_token_hash}`
         : ''
       const imageUrls = (newsletter.image_urls ?? []).map(safeImageUrl).filter((image): image is string => Boolean(image))
       const images = imageUrls.map((image) => `<p><img src="${image}" alt="Newsletter artwork" style="max-width:100%;height:auto;border-radius:12px"></p>`).join('')

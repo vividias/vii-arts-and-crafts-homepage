@@ -5,9 +5,10 @@ const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPAB
 
 function resolveStorageReferences(html: string) {
   return html.replace(/gcs:\/\/(images|downloads)\/([^\s"'<>]+)/gi, (_, bucket: 'images' | 'downloads', path: string) => {
-    if (bucket === 'downloads') return `${Deno.env.get('SUPABASE_URL')}/functions/v1/download?bucket=downloads&path=${encodeURIComponent(path)}`
+    if (bucket === 'downloads') return `${Deno.env.get('SITE_URL')}/download?bucket=downloads&path=${encodeURIComponent(path)}`
     const bucketName = Deno.env.get('GOOGLE_STORAGE_IMAGES_BUCKET')
-    return bucketName ? `https://storage.googleapis.com/${bucketName}/${path.split('/').map(encodeURIComponent).join('/')}` : `gcs://${bucket}/${path}`
+    const encodedPath = path.split('/').map(encodeURIComponent).join('/')
+    return bucketName ? `https://storage.googleapis.com/${bucketName}/${encodedPath}` : `gcs://${bucket}/${path}`
   })
 }
 
@@ -26,7 +27,9 @@ async function sendWelcomeNewsletter(email: string, subscriberId: string, unsubs
 
   const unsubscribeUrl = `${Deno.env.get('SITE_URL')}/newsletter/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeTokenHash}`
   const sourceHtml = newsletter.body_html || newsletter.body_html_source || `<div>${newsletter.body_markdown.replaceAll('\n', '<br>')}</div>`
-  const html = sanitizeEmailHtml(sourceHtml.replace(/\{\{\s*unsubscribe\s*\}\}/gi, unsubscribeUrl))
+   const html = sanitizeEmailHtml(sourceHtml
+     .replace(/\{\{\s*unsubscribe\s*\}\}/gi, unsubscribeUrl)
+     .replace(/\{\{\s*view_in_browser\s*\}\}/gi, ''))
   const text = newsletter.body_markdown || sourceHtml.replace(/<[^>]+>/g, ' ')
   const resend = await fetch('https://api.resend.com/emails', {
     method: 'POST',
